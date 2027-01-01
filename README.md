@@ -61,3 +61,12 @@ Invoke-Pester -Path tests -Output Detailed
 ## 许可证
 
 GNU General Public License v3.0（见 `LICENSE`）。Copyright (C) SYSTEM-Intel-MIC。
+
+## 原生 GUI（feature/native-gui）
+
+`src/gui/MICPE-setup.cpp`：原生 Win32 GUI，无 PowerShell/.NET 依赖，静态运行库。
+借用户提供的 GPT 草案骨架重写（后台线程+日志、护栏），补齐 install.mic
+自动发现、DISM 索引列表、磁盘号/卷 GUID 身份、1.15 空间预检、日志落盘；
+禁装 PE 卷、源/目标同卷拦截、确认默认否、不自动清盘/重启、无注册表写入。
+CI（`.github/workflows/build.yml`，windows-latest）构建并上传 exe artifact。
+PE 内真跑与 builder 白名单集成待后续验证，不声称已集成。

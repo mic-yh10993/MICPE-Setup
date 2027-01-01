@@ -1,0 +1,32 @@
+name: build
+on:
+  push:
+    branches: ["feature/**", "main"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gui:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S src/gui -B build -A x64
+      - name: Build native GUI (static runtime)
+        run: cmake --build build --config Release
+      - name: Smoke - exe exists, no registry writes in GUI source
+        shell: pwsh
+        run: |
+          $exe = "build/Release/MICPE-setup.exe"
+          if (-not (Test-Path $exe)) { throw "exe missing" }
+          $src = Get-Content src/gui/MICPE-setup.cpp -Raw
+          if ($src -match 'reg (add|import)|regedit') { throw "registry write found" }
+          Get-Item $exe | Select-Object Name, Length
+          (Get-FileHash $exe -Algorithm SHA256).Hash
+      - name: PowerShell syntax check
+        shell: pwsh
+        run: ./scripts/Test-Syntax.ps1 -Path src,tests,scripts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MICPE-setup-exe
+          path: build/Release/MICPE-setup.exe
